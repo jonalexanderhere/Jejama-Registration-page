@@ -13,7 +13,13 @@ export function verificationMessage({captain,team,twibbon,group,guidebook=defaul
   const text = [
     'JEJAMA CTF | Pendaftaran terverifikasi', '', 'Halo '+captain+',',
     'Pembayaran telah diverifikasi dan tim '+team+' resmi terdaftar sebagai peserta Jejama CTF.', '',
-    'Buku panduan: '+guidebook, 'Gunakan Twibbon: '+twibbon, 'Gabung Grup Peserta: '+group, '',
+    'Buku panduan: '+guidebook, '',
+    'Cara membuat Twibbon:',
+    '1. Buka tautan Twibbon: '+twibbon,
+    '2. Pilih foto diri, sesuaikan posisi foto pada bingkai, lalu unduh hasilnya.',
+    '3. Bagikan hasil Twibbon melalui Instagram dan tandai @lampungcysec.',
+    'Ketua tim dimohon meneruskan petunjuk dan tautan ini kepada seluruh anggota.', '',
+    'Gabung Grup Peserta: '+group, '',
     'Sampai bertemu di Jejama CTF,', 'Panitia Jejama CTF',
   ].join('\n');
   const html = `<!doctype html><html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"></head>
@@ -31,6 +37,15 @@ export function verificationMessage({captain,team,twibbon,group,guidebook=defaul
 <p>Pelajari panduan kompetisi, gunakan Twibbon, lalu bergabung ke grup untuk mendapatkan informasi dari panitia.</p>
 <p style="margin:0 0 10px">${button('Baca Buku Panduan',guidebook,'#123d68','#ffffff')}</p>
 <p style="margin:0 0 10px">${button('Gunakan Twibbon',twibbon,'#ffd184','#102e4c')}</p>
+<div style="margin:16px 0 24px;padding:16px;background:#eef5fb;border-radius:8px">
+<h3 style="margin:0 0 10px;font-size:17px">Cara membuat Twibbon</h3>
+<ol style="margin:0;padding-left:22px">
+<li>Buka tautan melalui tombol <strong>Gunakan Twibbon</strong>.</li>
+<li>Pilih foto diri dan sesuaikan posisinya pada bingkai Twibbon.</li>
+<li>Unduh hasilnya, lalu bagikan melalui Instagram dan tandai <strong>@lampungcysec</strong>.</li>
+</ol>
+<p style="margin:12px 0 0">Ketua tim dimohon meneruskan petunjuk dan tautan ini kepada seluruh anggota.</p>
+</div>
 <p style="margin:0 0 24px">${button('Gabung Grup Peserta',group,'#123d68','#ffffff')}</p>
 <p style="margin:0">Sampai bertemu di Jejama CTF,<br><strong>Panitia Jejama CTF</strong></p>
 </td></tr></table>

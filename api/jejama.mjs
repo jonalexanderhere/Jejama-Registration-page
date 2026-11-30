@@ -3,7 +3,7 @@ import {notifyCaptain} from '../vercel/verification-email.mjs';
 import {authorizeAdmin,adminLogin} from '../vercel/admin-auth.mjs';
 import {siteContent} from '../vercel/site-content.mjs';
 import {neon} from '@neondatabase/serverless';
-import {get, put, del} from '@vercel/blob';
+import {get, put, del, list} from '@vercel/blob';
 import {generateClientTokenFromReadWriteToken} from '@vercel/blob/client';
 import {register, admin} from '../worker/index.mjs';
 
@@ -21,7 +21,7 @@ function database() {
     proof_key TEXT NOT NULL, status TEXT NOT NULL DEFAULT 'pending'
     CHECK (status IN ('pending', 'verified', 'rejected')),
     created_at TIMESTAMP NOT NULL DEFAULT (now() AT TIME ZONE 'UTC')
-  )`), sql.query('CREATE TABLE IF NOT EXISTS site_content (id INTEGER PRIMARY KEY, content TEXT NOT NULL)')]).then(() => Promise.all([sql.query('ALTER TABLE team_registrations ADD COLUMN IF NOT EXISTS verification_email_id TEXT'),sql.query('ALTER TABLE team_registrations ADD COLUMN IF NOT EXISTS documents TEXT')])).catch(error => { schema = undefined; throw error; });
+  )`), sql.query('CREATE TABLE IF NOT EXISTS site_content (id INTEGER PRIMARY KEY, content TEXT NOT NULL)')]).then(() => Promise.all([sql.query('ALTER TABLE team_registrations ADD COLUMN IF NOT EXISTS verification_email_id TEXT'),sql.query('ALTER TABLE team_registrations ADD COLUMN IF NOT EXISTS documents TEXT'),sql.query('ALTER TABLE team_registrations ADD COLUMN IF NOT EXISTS uploads_deleted BOOLEAN NOT NULL DEFAULT FALSE')])).catch(error => { schema = undefined; throw error; });
   return {
     prepare(query) {
       let index = 0;
@@ -62,6 +62,22 @@ export default {
       const env = {
         get DB() { return database(); },
         authorizeAdmin,
+        async cleanupVerifiedUploads(id) {
+          const row = await database().prepare('SELECT proof_key, documents FROM team_registrations WHERE id = ? AND status = ? AND uploads_deleted = FALSE').bind(id,'verified').first();
+          if (!row) return;
+          const paths = new Set([savedPath(row.proof_key),...['proof','identity','social'].map(kind=>pendingPath(id,kind))]);
+          for (const doc of JSON.parse(row.documents || '[]')) paths.add(savedPath(doc.key));
+          for (const prefix of ['proofs/'+id+'/', 'pending/'+id]) {
+            let cursor;
+            do {
+              const page = await list({prefix,cursor,limit:1000});
+              for (const blob of page.blobs) paths.add(blob.url);
+              cursor = page.hasMore ? page.cursor : undefined;
+            } while (cursor);
+          }
+          await del([...paths]);
+          await database().prepare('UPDATE team_registrations SET uploads_deleted = TRUE WHERE id = ? AND status = ?').bind(id,'verified').run();
+        },
         async deletePendingProof(id) { await Promise.all(['proof','identity','social'].map(kind=>del(pendingPath(id,kind)))); },
         notifyCaptain(id) { return notifyCaptain(database(),id); },
         async saveSponsor(path, data, type) {
@@ -86,6 +102,10 @@ export default {
           async delete(key) { await del(savedPath(key)); },
         },
       };
+      if (url.pathname === '/admin' && request.method === 'GET') {
+        const {results} = await database().prepare('SELECT id FROM team_registrations WHERE status = ? AND uploads_deleted = FALSE LIMIT 5').bind('verified').all();
+        await Promise.allSettled(results.map(row=>env.cleanupVerifiedUploads(row.id)));
+      }
       if (url.pathname === '/admin/finance') return await financePage(request,env,url);
       if (url.pathname === '/api/registrations' && request.method === 'POST') {
         return await register(request, env);

@@ -175,9 +175,13 @@ export async function admin(request, env, url) {
 
     const query = new URLSearchParams();
     try {
-      await env.BUCKET.delete(row.proof_key);
-      for (const doc of JSON.parse(row.documents || '[]')) await env.BUCKET.delete(doc.key);
-      await env.deletePendingProof?.(id);
+      if (env.cleanupVerifiedUploads) {
+        await env.cleanupVerifiedUploads(id);
+      } else {
+        await env.BUCKET.delete(row.proof_key);
+        for (const doc of JSON.parse(row.documents || '[]')) await env.BUCKET.delete(doc.key);
+        await env.deletePendingProof?.(id);
+      }
     } catch {
       query.set('proofCleanup',id);
     }
