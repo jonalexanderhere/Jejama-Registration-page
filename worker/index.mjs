@@ -130,7 +130,7 @@ export async function admin(request, env, url) {
       return '<article class="team-card"><header><h2>' + escapeHtml(row.team) + '</h2><span class="status status-' + escapeHtml(row.status) + '">' + ({'pending':'Menunggu pemeriksaan','verified':'Terverifikasi','rejected':'Ditolak'}[row.status] || escapeHtml(row.status)) + '</span></header><p class="team-meta">' + escapeHtml(row.id) + ' · ' + escapeHtml(row.created_at) +
         ' UTC</p><ol>' + participants + '</ol>' + controls + '</article>';
     }).join('');
-    const editorLink = env.authorizeAdmin ? '<a href="/admin" aria-current="page">Pendaftaran</a><a href="/admin/content">Konten Situs</a><a class="view-site" href="/">Lihat situs ↗</a><form method="post" action="/admin/logout"><button>Keluar</button></form>' : '';
+    const editorLink = env.authorizeAdmin ? '<a href="/admin" aria-current="page">Pendaftaran</a><a href="/admin/finance">Keuangan</a><a href="/admin/content">Konten Situs</a><a class="view-site" href="/">Lihat situs ↗</a><form method="post" action="/admin/logout"><button>Keluar</button></form>' : '';
     return new Response('<!doctype html><html lang="id"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Jejama CTF | Organizer Panel</title>' +
       (env.authorizeAdmin ? '' : '<style>body{font:1rem/1.5 system-ui;margin:2rem auto;padding:0 1rem;max-width:55rem;color:#0a2e46}article{border-top:1px solid #9db4c3;padding:1rem 0;overflow-wrap:anywhere}button{padding:.4rem .65rem}nav{display:flex;gap:1rem}</style>') +
       (env.authorizeAdmin ? '<link rel="stylesheet" href="/admin-theme.css">' : '') +

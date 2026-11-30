@@ -56,3 +56,4 @@ img{max-width:100%;object-fit:contain}
 #event-partnership>.editor-grid:first-of-type fieldset:nth-child(3){border-top-color:#ac7853}
 .workspace-menu a{border-left:3px solid transparent}
 .workspace-menu a:hover{border-left-color:#174e80}
+.finance-summary{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:1rem;margin:0 0 1.5rem}.finance-summary article{margin:0}.finance-summary p{color:var(--muted);font-size:.9rem}.finance-summary strong{font-size:1.8rem;color:var(--navy)}.finance-table{overflow:auto;margin:1rem 0}table{border-collapse:collapse;width:100%;text-align:left}th,td{padding:.85rem;border-bottom:1px solid var(--line);vertical-align:top}th{font-size:.85rem;color:var(--muted)}td small{display:block;color:var(--muted);font-size:.75rem;overflow-wrap:anywhere}

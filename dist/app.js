@@ -33,6 +33,7 @@ form.addEventListener('submit', async (event) => {
   }
   const submissionId = retryId ??= crypto.randomUUID();
   data.set('submissionId', submissionId);
+  delete feedback.dataset.state;
   submit.disabled = true;
   feedback.textContent = 'Mengirim pendaftaran…';
   try {
@@ -47,7 +48,11 @@ form.addEventListener('submit', async (event) => {
     const response = await fetch(form.action, {method: 'POST', body: data});
     const result = await response.json();
     if (response.ok) {
-      feedback.textContent = 'Kode pendaftaran: ' + result.id + '\nBukti transfer received · Pending review';
+      feedback.dataset.state = 'success';
+      feedback.tabIndex = -1;
+      feedback.textContent = 'Pendaftaran telah terkirim!\nKode pendaftaran: ' + result.id + '\nDokumen diterima dan menunggu verifikasi panitia. Email konfirmasi akan dikirim ke ketua setelah verifikasi.';
+      feedback.scrollIntoView({block:'nearest'});
+      feedback.focus();
       form.reset();
       retryId = undefined;
     } else {

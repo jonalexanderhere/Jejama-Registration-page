@@ -1,3 +1,4 @@
+import {financePage} from '../vercel/finance.mjs';
 import {notifyCaptain} from '../vercel/verification-email.mjs';
 import {authorizeAdmin,adminLogin} from '../vercel/admin-auth.mjs';
 import {siteContent} from '../vercel/site-content.mjs';
@@ -85,6 +86,7 @@ export default {
           async delete(key) { await del(savedPath(key)); },
         },
       };
+      if (url.pathname === '/admin/finance') return await financePage(request,env,url);
       if (url.pathname === '/api/registrations' && request.method === 'POST') {
         return await register(request, env);
       }

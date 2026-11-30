@@ -251,3 +251,4 @@ body:has(#registration-dialog[open]){overflow:hidden}
 @media(min-width:760px){.timeline li:nth-child(odd){padding-bottom:18.8rem}}
 
 .event-summary{grid-template-columns:repeat(2,minmax(0,1fr))}
+#registration-dialog #feedback[data-state=success]{margin:0 1rem 1rem;padding:1.1rem;border:1px solid #75b89d;border-radius:.7rem;background:#e1f3eb;color:#154b37;font-size:.95rem;line-height:1.7}
