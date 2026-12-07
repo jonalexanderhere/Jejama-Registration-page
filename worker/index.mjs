@@ -123,7 +123,7 @@ export async function admin(request, env, url) {
       const action = '<form method="post" action="/admin/status/' + id + '">';
       const documentLinks = env.notifyCaptain ? JSON.parse(row.documents || '[]').map(doc=>'<p><a href="/admin/document/'+id+'?kind='+doc.kind+'">Unduh '+(doc.kind==='identity'?'identitas tim':'bukti media sosial')+' PDF</a></p>').join('') : '';
       const controls = row.status === 'verified'
-        ? (env.notifyCaptain && !row.verification_email_id ? action + '<button name="status" value="retry-email">Kirim Ulang Email Ketua</button></form>' : '') +
+        ? (env.notifyCaptain ? action + '<button name="status" value="retry-email">Kirim Ulang Email Ketua</button></form>' : '') +
           (url.searchParams.get('proofCleanup') === row.id ? action + '<button name="status" value="retry-cleanup">Ulangi Penghapusan Bukti</button></form>' : '')
         : documentLinks + '<p><a href="/admin/proof/' + id + '">Unduh bukti transfer</a></p>' + action +
           '<button name="status" value="verified">Verifikasi Tim</button> <button class="danger" name="status" value="rejected">Tolak Tim</button></form>';
@@ -134,7 +134,7 @@ export async function admin(request, env, url) {
     return new Response('<!doctype html><html lang="id"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Jejama CTF | Organizer Panel</title>' +
       (env.authorizeAdmin ? '' : '<style>body{font:1rem/1.5 system-ui;margin:2rem auto;padding:0 1rem;max-width:55rem;color:#0a2e46}article{border-top:1px solid #9db4c3;padding:1rem 0;overflow-wrap:anywhere}button{padding:.4rem .65rem}nav{display:flex;gap:1rem}</style>') +
       (env.authorizeAdmin ? '<link rel="stylesheet" href="/admin-theme.css">' : '') +
-      '<main><nav class="admin-nav" aria-label="Navigasi admin"><a class="admin-brand" href="/"><img src="/assets/logo.webp" width="36" height="36" alt=""> Jejama CTF</a>' + editorLink + '</nav><header class="page-heading"><h1>Pendaftaran Tim</h1><p class="muted">Periksa data peserta dan bukti transfer.</p></header>' + (url.searchParams.get('email') === 'failed' ? '<p role="alert">Tim terverifikasi. Email belum dapat dikonfirmasi. Periksa pengaturan email lalu pilih Kirim Ulang Email Ketua.</p>' : url.searchParams.get('email') === 'accepted' ? '<p class="notice" role="status">Tim terverifikasi. Email ketua telah diterima untuk dikirim.</p>' : '') + (url.searchParams.has('proofCleanup') ? '<p role="alert">Penghapusan bukti belum dapat dikonfirmasi. Pilih Ulangi Penghapusan Bukti pada kartu tim.</p>' : '') + (rows || '<p>Belum ada pendaftaran di halaman ini.</p>') + '<nav>' +
+      '<main><nav class="admin-nav" aria-label="Navigasi admin"><a class="admin-brand" href="/"><img src="/assets/logo.webp" width="36" height="36" alt=""> Jejama CTF</a>' + editorLink + '</nav><header class="page-heading"><h1>Pendaftaran Tim</h1><p class="muted">Periksa data peserta dan bukti transfer.</p></header>' + (url.searchParams.get('email') === 'failed' ? '<p role="alert">Tim terverifikasi, tetapi email belum dapat dikirim. Periksa Gmail App Password dan tautan email, lalu pilih Kirim Ulang Email Ketua.</p>' : url.searchParams.get('email') === 'accepted' ? '<p class="notice" role="status">Email verifikasi diterima oleh server SMTP. Jika belum terlihat, minta ketua memeriksa folder Spam/Promosi atau pilih Kirim Ulang Email Ketua.</p>' : '') + (url.searchParams.has('proofCleanup') ? '<p role="alert">Penghapusan bukti belum dapat dikonfirmasi. Pilih Ulangi Penghapusan Bukti pada kartu tim.</p>' : '') + (rows || '<p>Belum ada pendaftaran di halaman ini.</p>') + '<nav>' +
       (page ? '<a href="/admin?page=' + (page - 1) + '">Sebelumnya</a>' : '') +
       (results.length > 50 ? '<a href="/admin?page=' + (page + 1) + '">Berikutnya</a>' : '') + '</nav></main></html>',
     {headers: {...privateHeaders, 'Content-Type': 'text/html; charset=utf-8', 'Content-Security-Policy': "default-src 'none'; style-src 'self' 'unsafe-inline'; img-src 'self'; form-action 'self'; frame-ancestors 'none'; base-uri 'none'"}});
@@ -187,7 +187,7 @@ export async function admin(request, env, url) {
     }
     if (status !== 'retry-cleanup' && env.notifyCaptain) {
       try {
-        await env.notifyCaptain(id);
+        await env.notifyCaptain(id,{force:status === 'retry-email'});
         query.set('email','accepted');
       } catch {
         query.set('email','failed');

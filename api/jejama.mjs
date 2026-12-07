@@ -79,7 +79,7 @@ export default {
           await database().prepare('UPDATE team_registrations SET uploads_deleted = TRUE WHERE id = ? AND status = ?').bind(id,'verified').run();
         },
         async deletePendingProof(id) { await Promise.all(['proof','identity','social'].map(kind=>del(pendingPath(id,kind)))); },
-        notifyCaptain(id) { return notifyCaptain(database(),id); },
+        notifyCaptain(id, options) { return notifyCaptain(database(),id,options); },
         async saveSponsor(path, data, type) {
           await put(path, data, {...privateOptions, contentType:type});
         },
