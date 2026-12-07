@@ -38,13 +38,18 @@ form.addEventListener('submit', async (event) => {
   feedback.textContent = 'Mengirim pendaftaran…';
   try {
     if (globalThis.uploadJejamaProof) {
-      await globalThis.uploadJejamaProof(proof, submissionId);
+      feedback.textContent = 'Mengunggah bukti pembayaran dan dokumen…';
+      const uploads = [
+        globalThis.uploadJejamaProof(proof, submissionId, 'proof'),
+        globalThis.uploadJejamaProof(data.get('identity'), submissionId, 'identity'),
+        globalThis.uploadJejamaProof(data.get('social'), submissionId, 'social'),
+      ];
+      await Promise.all(uploads);
       data.delete('proof');
-      for (const kind of ['identity','social']) {
-        await globalThis.uploadJejamaProof(data.get(kind),submissionId,kind);
-        data.delete(kind);
-      }
+      data.delete('identity');
+      data.delete('social');
     }
+    feedback.textContent = 'Menyimpan pendaftaran…';
     const response = await fetch(form.action, {method: 'POST', body: data});
     const result = await response.json();
     if (response.ok) {
