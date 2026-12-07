@@ -21,7 +21,11 @@ function database() {
     proof_key TEXT NOT NULL, status TEXT NOT NULL DEFAULT 'pending'
     CHECK (status IN ('pending', 'verified', 'rejected')),
     created_at TIMESTAMP NOT NULL DEFAULT (now() AT TIME ZONE 'UTC')
-  )`), sql.query('CREATE TABLE IF NOT EXISTS site_content (id INTEGER PRIMARY KEY, content TEXT NOT NULL)')]).then(() => Promise.all([sql.query('ALTER TABLE team_registrations ADD COLUMN IF NOT EXISTS verification_email_id TEXT'),sql.query('ALTER TABLE team_registrations ADD COLUMN IF NOT EXISTS documents TEXT'),sql.query('ALTER TABLE team_registrations ADD COLUMN IF NOT EXISTS uploads_deleted BOOLEAN NOT NULL DEFAULT FALSE')])).catch(error => { schema = undefined; throw error; });
+  )`), sql.query('CREATE TABLE IF NOT EXISTS site_content (id INTEGER PRIMARY KEY, content TEXT NOT NULL)'), sql.query(`CREATE TABLE IF NOT EXISTS finance_adjustments (
+    id TEXT PRIMARY KEY, kind TEXT NOT NULL CHECK (kind IN ('income','expense')),
+    description TEXT NOT NULL, amount INTEGER NOT NULL CHECK (amount > 0),
+    created_at TIMESTAMP NOT NULL DEFAULT (now() AT TIME ZONE 'UTC')
+  )`)]).then(() => Promise.all([sql.query('ALTER TABLE team_registrations ADD COLUMN IF NOT EXISTS verification_email_id TEXT'),sql.query('ALTER TABLE team_registrations ADD COLUMN IF NOT EXISTS documents TEXT'),sql.query('ALTER TABLE team_registrations ADD COLUMN IF NOT EXISTS uploads_deleted BOOLEAN NOT NULL DEFAULT FALSE')])).catch(error => { schema = undefined; throw error; });
   return {
     prepare(query) {
       let index = 0;
