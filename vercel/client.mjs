@@ -10,7 +10,7 @@ globalThis.uploadJejamaProof = async (proof, submissionId, kind = 'proof') => {
   });
   if (!response.ok) throw new Error('Could not authorize the upload.');
   const {token, pathname} = await response.json();
-  await put(pathname, proof, {token, access: 'private', contentType: proof.type, multipart: true});
+  await put(pathname, proof, {token, access: 'private', contentType: proof.type});
 };
 globalThis.updateJejamaTimeline = setupTimeline();
 void import('../dist/app.js');
